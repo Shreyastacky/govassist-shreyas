@@ -333,6 +333,10 @@ def place_call(body: dict) -> dict:
     # The agent asks /voice/ask for anything the person wants to know, so
     # the call can answer questions without a model inventing facts.
     webhook, ask_url = _callback_urls()
+    # Bland's Cloudflare blocks a long script sent with any webhook URL (see
+    # SEND_WEBHOOK in api/onboarding/router.py); same opt-in here.
+    if os.environ.get("BLAND_SEND_WEBHOOK") != "1":
+        webhook = None
 
     try:
         call_id = bland.start_call(

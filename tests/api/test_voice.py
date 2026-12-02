@@ -511,8 +511,14 @@ def test_a_call_uses_only_documented_fields(client):
     assert payload["wait_for_greeting"] is True
     assert payload["phone_number"] == MY_NUMBER
     assert "उम्र" in payload["task"]
-    assert payload["webhook"].endswith(f"token={SECRET}")
+    assert "webhook" not in payload              # Bland's firewall blocks it with a long script
     assert headers["Authorization"] == "k"       # raw key, no "Bearer"
+
+
+def test_a_call_sends_the_webhook_only_when_opted_in(client):
+    fake = FakeBland()
+    _place(client, fake, {**CALL_ENV, "BLAND_SEND_WEBHOOK": "1"})
+    assert fake.calls()[0][2]["webhook"].endswith(f"token={SECRET}")
 
 
 def test_the_question_tool_is_created_once_and_passed_by_id(client):
