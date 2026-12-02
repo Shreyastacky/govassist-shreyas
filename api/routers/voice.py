@@ -319,7 +319,8 @@ def place_call(body: dict) -> dict:
     scheme = str(body.get("scheme") or "pmfme")
     locale = get_locale(body.get("locale") or "hi").code
     phone = str(body.get("phone") or "")
-    _check_scheme(scheme)
+    if scheme != "all":
+        _check_scheme(scheme)
 
     if not body.get("consent"):
         raise HTTPException(
@@ -333,6 +334,22 @@ def place_call(body: dict) -> dict:
     # The agent asks /voice/ask for anything the person wants to know, so
     # the call can answer questions without a model inventing facts.
     webhook, ask_url = _callback_urls()
+    extra_tools = None
+    if scheme != "all":
+        task = script.build_task(scheme, locale)
+    else:
+        # The general interview: the same script and end-of-call eligibility
+        # tool as /account/callback, without needing an account.
+        from urllib.parse import urlsplit, urlunsplit
+
+        from api.onboarding import service
+        from api.onboarding.router import _task_for
+        task = _task_for(locale, "")
+        if webhook and ask_url:
+            parts = urlsplit(webhook)
+            eligibility_url = urlunsplit(parts._replace(path=parts.path.rsplit("/", 1)[0] + "/eligibility"))
+            questions = {a: f.ask or a for a, f in service.fields(locale).items()}
+            extra_tools = [bland.eligibility_tool_definition(eligibility_url, locale, questions)]
     # Bland's Cloudflare blocks a long script sent with any webhook URL (see
     # SEND_WEBHOOK in api/onboarding/router.py); same opt-in here.
     if os.environ.get("BLAND_SEND_WEBHOOK") != "1":
@@ -341,12 +358,13 @@ def place_call(body: dict) -> dict:
     try:
         call_id = bland.start_call(
             phone=phone,
-            task=script.build_task(scheme, locale),
+            task=task,
             webhook=webhook,
             locale=locale,
             metadata={"scheme": scheme, "locale": locale},
             ask_url=ask_url,
             scheme=scheme,
+            extra_tools=extra_tools,
         )
     except bland.VoiceError as exc:
         raise HTTPException(503, str(exc)) from exc

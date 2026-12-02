@@ -515,6 +515,19 @@ def test_a_call_uses_only_documented_fields(client):
     assert headers["Authorization"] == "k"       # raw key, no "Bearer"
 
 
+def test_an_all_schemes_call_uses_the_interview_script(client):
+    fake = FakeBland()
+    bland._tool_ids.clear()
+    with patch.dict("os.environ", CALL_ENV), \
+         patch("api.voice.bland.requests.request", side_effect=fake):
+        r = client.post("/voice/call", json={"phone": MY_NUMBER, "consent": True,
+                                             "scheme": "all", "locale": "hi"})
+    assert r.status_code == 200, r.text
+    task = [c for c in fake.calls() if c[1].endswith("/calls")][0][2]["task"]
+    assert task.startswith("You are a warm, patient helpline assistant")   # English rules
+    assert "सवाल, इसी क्रम में।" in task                                     # Hindi questions
+
+
 def test_a_call_sends_the_webhook_only_when_opted_in(client):
     fake = FakeBland()
     _place(client, fake, {**CALL_ENV, "BLAND_SEND_WEBHOOK": "1"})
