@@ -1,3 +1,26 @@
+> **About this repository**
+>
+> This is Shreyas Sharma's (1024031148) private copy of the GovAssist team repository,
+> [RonitKhanna333/govassist](https://github.com/RonitKhanna333/govassist), made for the
+> UCS503 Software Engineering Lab final submission (Team ID 2). I did my work in the team
+> repository, so this copy keeps its full history, with every branch and the original
+> commit authors. The rest of this README is the project README.
+>
+> **My part of the project**
+>
+> | What | Where to see it |
+> |---|---|
+> | Technical presentation integration for the UCS503 review | `948c561`, `8ba52db`, merged as PR #5 |
+> | Fixes from the October 2026 audit | `446fa96`, merged as PR #6 |
+> | "What should I do next?" checklist, linked to the official clauses | `5ec33cd`, merged as PR #7 |
+> | Updated interface for the live prototype | `eb055da`, merged as PR #8 |
+> | Team website and its AWS deployment (S3, CloudFront, Lambda, DynamoDB) | `76b4b70`, `2cb3f0b` |
+> | Demo eligibility fixes and callback phone-ownership check | `d2f1051` |
+> | Keeping existing SQLite users when phone sign-up is enabled | `5356615` |
+> | Next.js upgrade to clear security advisories | `af64cb1` |
+>
+> To list all of my commits: `git log --all --author="Shreyas"`
+
 # GovAssist
 
 A **grounded** government-scheme eligibility assistant: every statement it makes
